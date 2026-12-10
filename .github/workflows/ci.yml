@@ -36,3 +36,26 @@ jobs:
         env:
           SENTINEL_API_KEY: ${{ secrets.SENTINEL_API_KEY }}
         run: python worker.py
+
+  build-docker:
+    needs: verify-code
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image with GHA cache
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: sentinel-worker:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke-test the built container
+        run: docker run --rm -e SENTINEL_API_KEY=ci_smoke_test sentinel-worker:${{ github.sha }}
