@@ -1,5 +1,6 @@
 import os
 
+
 def check_status():
     return "HEALTHY"
 
